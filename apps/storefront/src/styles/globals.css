@@ -2,6 +2,17 @@
 @import "tailwindcss/components";
 @import "tailwindcss/utilities";
 
+:root {
+  --runa-burgundy: #4a1c2a;
+  --runa-cacao: #8b3e2f;
+  --runa-caramel: #d4a373;
+  --runa-cream: #f5e6d8;
+  --runa-chocolate: #2d1813;
+  --runa-page: #fcf6ee;
+  --runa-surface: #fff9f0;
+  --runa-border: #e8d6c8;
+}
+
 @layer utilities {
   /* Chrome, Safari and Opera */
   .no-scrollbar::-webkit-scrollbar {
@@ -109,4 +120,62 @@
   .text-3xl-semi {
     @apply text-[32px] leading-[44px] font-semibold;
   }
+}
+
+@layer base {
+  html {
+    background: var(--runa-page);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--runa-page);
+    color: var(--runa-chocolate);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-serif {
+    color: var(--runa-burgundy);
+    font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+  }
+
+  ::selection {
+    background: var(--runa-caramel);
+    color: var(--runa-chocolate);
+  }
+}
+
+@layer components {
+  .content-container {
+    @apply max-w-[1440px] w-full mx-auto px-5 small:px-6;
+  }
+
+  .contrast-btn {
+    border-color: var(--runa-burgundy);
+    color: var(--runa-burgundy);
+  }
+
+  .contrast-btn:hover {
+    background: var(--runa-burgundy);
+    color: var(--runa-surface);
+  }
+}
+
+/* Keep Medusa's utility palette while bringing shared surfaces into Runa's colors. */
+.bg-white,
+.bg-ui-bg-base {
+  background-color: var(--runa-surface);
+}
+
+.border-ui-border-base,
+.border-gray-200 {
+  border-color: var(--runa-border);
+}
+
+a {
+  text-underline-offset: 0.2em;
 }

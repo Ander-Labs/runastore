@@ -1,4 +1,5 @@
 import { Suspense } from "react"
+import Image from "next/image"
 
 import { listLocales } from "@lib/data/locales"
 import { getLocale } from "@lib/data/locale-actions"
@@ -18,43 +19,48 @@ export default async function Nav() {
 
   return (
     <div className="sticky top-0 inset-x-0 z-50 group">
-      <header className="relative h-16 mx-auto border-b duration-200 bg-white border-ui-border-base">
-        <nav className="content-container txt-xsmall-plus text-ui-fg-subtle flex items-center justify-between w-full h-full text-small-regular">
-          <div className="flex-1 basis-0 h-full flex items-center">
+      <header className="relative mx-auto h-[76px] border-b border-[#6b3b43] bg-[#31121d] text-[#fff9f0] duration-200">
+        <nav className="content-container flex h-full w-full items-center justify-between text-sm text-[#f5e6d8]">
+          <div className="flex h-full flex-1 basis-0 items-center">
             <div className="h-full">
               <SideMenu regions={regions} locales={locales} currentLocale={currentLocale} />
             </div>
           </div>
 
-          <div className="flex items-center h-full">
+          <div className="flex h-full items-center">
             <LocalizedClientLink
               href="/"
-              className="txt-compact-xlarge-plus hover:text-ui-fg-base uppercase"
+              className="flex items-center"
               data-testid="nav-store-link"
+              aria-label="Runa Sweet Lab, inicio"
             >
-              Medusa Store
+              <Image src="/brand/logo-horizontal-claro.svg" alt="Runa Sweet Lab" width={188} height={57} priority className="h-12 w-auto" />
             </LocalizedClientLink>
           </div>
 
-          <div className="flex items-center gap-x-6 h-full flex-1 basis-0 justify-end">
+          <div className="flex h-full flex-1 basis-0 items-center justify-end gap-x-4 small:gap-x-6">
+            <div className="hidden items-center gap-x-5 small:flex">
+              <LocalizedClientLink className="transition hover:text-[#f0c48f]" href="/store">Catálogo</LocalizedClientLink>
+              <LocalizedClientLink className="transition hover:text-[#f0c48f]" href="/content">Nuestra historia</LocalizedClientLink>
+            </div>
             <Search />
             <div className="hidden small:flex items-center gap-x-6 h-full">
               <LocalizedClientLink
-                className="hover:text-ui-fg-base"
+                className="transition hover:text-[#f0c48f]"
                 href="/account"
                 data-testid="nav-account-link"
               >
-                Account
+                Mi cuenta
               </LocalizedClientLink>
             </div>
             <Suspense
               fallback={
                 <LocalizedClientLink
-                  className="hover:text-ui-fg-base flex gap-2"
+                  className="flex gap-2 transition hover:text-[#f0c48f]"
                   href="/cart"
                   data-testid="nav-cart-link"
                 >
-                  Cart (0)
+                  Bolsa (0)
                 </LocalizedClientLink>
               }
             >

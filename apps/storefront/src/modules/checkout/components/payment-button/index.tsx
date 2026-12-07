@@ -1,7 +1,7 @@
 "use client"
 
-import { isAdyen, isManual, isStripeLike } from "@lib/constants"
-import { placeOrder } from "@lib/data/cart"
+import { isAdyen, isManual, isMercadoPago, isStripeLike } from "@lib/constants"
+import { createMercadoPagoPayment, placeOrder } from "@lib/data/cart"
 import { HttpTypes } from "@medusajs/types"
 import { Button } from "@modules/common/components/ui"
 import { useElements, useStripe } from "@stripe/react-stripe-js"
@@ -10,6 +10,8 @@ import React, { useState } from "react"
 import ErrorMessage from "../error-message"
 import { getPaymentErrorMessage } from "@lib/util/payment-error"
 import AdyenPaymentButton from "./adyen-payment-button"
+import { CardPayment, initMercadoPago } from "@mercadopago/sdk-react"
+import { useEffect } from "react"
 
 type PaymentButtonProps = {
   cart: HttpTypes.StoreCart
@@ -46,6 +48,14 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
           data-testid={dataTestId}
         />
       )
+    case isMercadoPago(paymentSession?.provider_id):
+      return (
+        <MercadoPagoPaymentButton
+          notReady={notReady}
+          cart={cart}
+          paymentSessionId={paymentSession.id}
+        />
+      )
     case isManual(paymentSession?.provider_id):
       return (
         <ManualTestPaymentButton notReady={notReady} data-testid={dataTestId} />
@@ -53,6 +63,97 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
     default:
       return <Button disabled>Select a payment method</Button>
   }
+}
+
+const mercadoPagoPublicKey = process.env.NEXT_PUBLIC_MP_PUBLIC_KEY
+
+const MercadoPagoPaymentButton = ({
+  cart,
+  notReady,
+  paymentSessionId,
+}: {
+  cart: HttpTypes.StoreCart
+  notReady: boolean
+  paymentSessionId: string
+}) => {
+  const [isReady, setIsReady] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const amount = Number(cart.total ?? 0)
+  const currency = (cart.currency_code ?? "pen").toUpperCase()
+  const formattedAmount = new Intl.NumberFormat("es-PE", {
+    style: "currency",
+    currency,
+  }).format(amount)
+
+  useEffect(() => {
+    if (!mercadoPagoPublicKey) {
+      setErrorMessage("Configura NEXT_PUBLIC_MP_PUBLIC_KEY para habilitar Mercado Pago.")
+      return
+    }
+
+    initMercadoPago(mercadoPagoPublicKey, { locale: "es-PE" })
+    setIsReady(true)
+  }, [])
+
+  const handleSubmit = async (paymentData: unknown) => {
+    setIsSubmitting(true)
+    setErrorMessage(null)
+
+    try {
+      await createMercadoPagoPayment({
+        paymentSessionId,
+        paymentData: paymentData as Record<string, unknown>,
+      })
+      await placeOrder()
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "No se pudo procesar el pago. Verifica tus datos o intenta con otra tarjeta."
+      )
+      setIsSubmitting(false)
+    }
+  }
+
+  if (!mercadoPagoPublicKey) {
+    return (
+      <ErrorMessage
+        error="Mercado Pago no está configurado. Falta NEXT_PUBLIC_MP_PUBLIC_KEY."
+        data-testid="mercadopago-configuration-error"
+      />
+    )
+  }
+
+  return (
+    <div className="mt-4">
+      <p className="mb-4 text-sm text-ui-fg-base">
+        Total a pagar: <strong>{formattedAmount}</strong>
+      </p>
+      {!isReady ? <p role="status">Cargando formulario de pago…</p> : null}
+      {isReady ? (
+        <CardPayment
+          initialization={{
+            amount,
+            payer: { email: cart.email ?? undefined },
+          }}
+          locale="es-PE"
+          onReady={() => setIsReady(true)}
+          onSubmit={handleSubmit}
+          onError={() => {
+            setErrorMessage("No se pudo cargar el formulario. Inténtalo de nuevo.")
+          }}
+        />
+      ) : null}
+      {isSubmitting ? <p role="status">Procesando el pago…</p> : null}
+      <ErrorMessage error={errorMessage} data-testid="mercadopago-error-message" />
+      {notReady ? (
+        <p className="mt-2 text-sm text-ui-fg-error">
+          Completa tu dirección, correo y método de envío antes de pagar.
+        </p>
+      ) : null}
+    </div>
+  )
 }
 
 const StripePaymentButton = ({

@@ -1,7 +1,20 @@
-import { listProducts } from "@lib/data/products"
+import { sdk } from "@lib/config"
+import { getAuthHeaders } from "@lib/data/cookies"
 import { getRegion } from "@lib/data/regions"
 import { HttpTypes } from "@medusajs/types"
 import Product from "../product-preview"
+
+type ProductRelationList = {
+  id: string
+  type: "cross_sell" | "upsell"
+  title?: string | null
+  description?: string | null
+  products: HttpTypes.StoreProduct[]
+}
+
+type ProductRelationsResponse = {
+  product_relation_lists: ProductRelationList[]
+}
 
 type RelatedProductsProps = {
   product: HttpTypes.StoreProduct
@@ -14,56 +27,71 @@ export default async function RelatedProducts({
 }: RelatedProductsProps) {
   const region = await getRegion(countryCode)
 
-  if (!region) {
+  if (!region || !product.id) {
     return null
   }
 
-  // edit this function to define your related products logic
-  const queryParams: HttpTypes.StoreProductListParams = {}
-  if (region?.id) {
-    queryParams.region_id = region.id
-  }
-  if (product.collection_id) {
-    queryParams.collection_id = [product.collection_id]
-  }
-  if (product.tags) {
-    queryParams.tag_id = product.tags
-      .map((t) => t.id)
-      .filter(Boolean) as string[]
-  }
-  queryParams.is_giftcard = false
+  let relationLists: ProductRelationList[]
 
-  const products = await listProducts({
-    queryParams,
-    countryCode,
-  }).then(({ response }) => {
-    return response.products.filter(
-      (responseProduct) => responseProduct.id !== product.id
+  try {
+    const result = await sdk.client.fetch<ProductRelationsResponse>(
+      `/store/products/${product.id}/relations`,
+      {
+        method: "GET",
+        query: {
+          type: "both",
+          limit: 8,
+          region_id: region.id,
+          fields:
+            "+thumbnail,+handle,+title,+id,*variants.calculated_price,*variants.images,*variants.options",
+        },
+        headers: await getAuthHeaders(),
+        cache: "no-store",
+      }
     )
-  })
-
-  if (!products.length) {
+    relationLists = result.product_relation_lists ?? []
+  } catch {
     return null
   }
+
+  const orderedLists = ["cross_sell", "upsell"].flatMap((type) =>
+    relationLists.filter((list) => list.type === type)
+  )
 
   return (
-    <div className="product-page-constraint">
-      <div className="flex flex-col items-center text-center mb-16">
-        <span className="text-base-regular text-gray-600 mb-6">
-          Related products
-        </span>
-        <p className="text-2xl-regular text-ui-fg-base max-w-lg">
-          You might also want to check out these products.
-        </p>
-      </div>
+    <div className="product-page-constraint space-y-14">
+      {orderedLists.map((list) => {
+        const products = list.products.filter(
+          (relatedProduct) => relatedProduct.id !== product.id
+        )
 
-      <ul className="grid grid-cols-2 small:grid-cols-3 medium:grid-cols-4 gap-x-6 gap-y-8">
-        {products.map((product) => (
-          <li key={product.id}>
-            <Product region={region} product={product} />
-          </li>
-        ))}
-      </ul>
+        if (!products.length) {
+          return null
+        }
+
+        return (
+          <section key={list.id} aria-labelledby={`relations-${list.id}`}>
+            <div className="mb-8 text-center">
+              <h2 id={`relations-${list.id}`} className="text-2xl-regular text-ui-fg-base">
+                {list.title ||
+                  (list.type === "upsell" ? "Mejora tu elección" : "Completa tu compra")}
+              </h2>
+              {list.description ? (
+                <p className="mx-auto mt-2 max-w-lg text-base-regular text-gray-600">
+                  {list.description}
+                </p>
+              ) : null}
+            </div>
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-8 small:grid-cols-3 medium:grid-cols-4">
+              {products.map((relatedProduct) => (
+                <li key={relatedProduct.id}>
+                  <Product region={region} product={relatedProduct} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      })}
     </div>
   )
 }

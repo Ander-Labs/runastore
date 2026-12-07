@@ -42,38 +42,45 @@ const ProductTabs = ({ product }: ProductTabsProps) => {
 }
 
 const ProductInfoTab = ({ product }: ProductTabsProps) => {
+  const productAttributes = product as HttpTypes.StoreProduct & {
+    product_custom_attributes?: Array<{
+      id: string
+      value?: string | null
+      value_numeric?: number | null
+      value_file?: string | null
+      category_custom_attribute?: {
+        key?: string
+        label?: string
+        type?: string
+        unit?: string | null
+      } | null
+    }>
+  }
+  const customAttributes = productAttributes.product_custom_attributes ?? []
+
   return (
     <div className="text-small-regular py-8">
-      <div className="grid grid-cols-2 gap-x-8">
-        <div className="flex flex-col gap-y-4">
-          <div>
-            <span className="font-semibold">Material</span>
-            <p>{product.material ? product.material : "-"}</p>
-          </div>
-          <div>
-            <span className="font-semibold">Country of origin</span>
-            <p>{product.origin_country ? product.origin_country : "-"}</p>
-          </div>
-          <div>
-            <span className="font-semibold">Type</span>
-            <p>{product.type ? product.type.value : "-"}</p>
-          </div>
-        </div>
-        <div className="flex flex-col gap-y-4">
-          <div>
-            <span className="font-semibold">Weight</span>
-            <p>{product.weight ? `${product.weight} g` : "-"}</p>
-          </div>
-          <div>
-            <span className="font-semibold">Dimensions</span>
-            <p>
-              {product.length && product.width && product.height
-                ? `${product.length}L x ${product.width}W x ${product.height}H`
-                : "-"}
-            </p>
-          </div>
-        </div>
-      </div>
+      {customAttributes.length ? (
+        <dl className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
+          {customAttributes.map((attribute) => {
+            const metadata = attribute.category_custom_attribute
+            const label = metadata?.label ?? metadata?.key ?? "Característica"
+            const value =
+              metadata?.type === "number" && attribute.value_numeric != null
+                ? `${attribute.value_numeric}${metadata.unit ? ` ${metadata.unit}` : ""}`
+                : attribute.value ?? attribute.value_file ?? "-"
+
+            return (
+              <div key={attribute.id}>
+                <dt className="font-semibold">{label}</dt>
+                <dd className="mt-1">{value}</dd>
+              </div>
+            )
+          })}
+        </dl>
+      ) : (
+        <p>Este producto aún no tiene características adicionales.</p>
+      )}
     </div>
   )
 }

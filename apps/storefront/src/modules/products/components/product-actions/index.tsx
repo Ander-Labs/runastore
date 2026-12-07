@@ -1,9 +1,13 @@
 "use client"
 
 import { addToCart } from "@lib/data/cart"
+import { addVariantToWishlist } from "@lib/data/wishlist"
+import { getQuantityPricing } from "@lib/data/quantity-pricing"
+import type { QuantityPricingResult } from "@lib/data/quantity-pricing"
 import { useIntersection } from "@lib/hooks/use-in-view"
 import { notifyCartUpdated } from "@lib/util/cart-events"
 import { isVariantInStock } from "@lib/util/inventory"
+import { getProductPrice } from "@lib/util/get-product-price"
 import { HttpTypes } from "@medusajs/types"
 import { Button } from "@modules/common/components/ui"
 import Divider from "@modules/common/components/divider"
@@ -35,6 +39,7 @@ const getDefaultVariant = (product: HttpTypes.StoreProduct) =>
 
 export default function ProductActions({
   product,
+  region,
   disabled,
 }: ProductActionsProps) {
   const router = useRouter()
@@ -46,6 +51,11 @@ export default function ProductActions({
   )
   const [isUrlVariantApplied, setIsUrlVariantApplied] = useState(false)
   const [isAdding, setIsAdding] = useState(false)
+  const [quantity, setQuantity] = useState(1)
+  const [quantityPricing, setQuantityPricing] =
+    useState<QuantityPricingResult | null>(null)
+  const [wishlistMessage, setWishlistMessage] = useState("")
+  const [isSavingWishlist, setIsSavingWishlist] = useState(false)
   const countryCode = useParams().countryCode as string
 
   const selectedVariant = useMemo(() => {
@@ -58,6 +68,38 @@ export default function ProductActions({
       return isEqual(variantOptions, options)
     })
   }, [product.variants, options])
+
+  useEffect(() => {
+    if (!selectedVariant?.id || !region?.id) {
+      setQuantityPricing(null)
+      return
+    }
+
+    let cancelled = false
+    const { variantPrice } = getProductPrice({
+      product,
+      variantId: selectedVariant.id,
+    })
+
+    getQuantityPricing({
+      product_id: product.id,
+      variant_id: selectedVariant.id,
+      currency_code: region.currency_code,
+      region_id: region.id,
+      quantity,
+      base_unit_price: variantPrice?.calculated_price_number,
+    })
+      .then((result) => {
+        if (!cancelled) setQuantityPricing(result)
+      })
+      .catch(() => {
+        if (!cancelled) setQuantityPricing(null)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [product, region, selectedVariant?.id, quantity])
 
   // update the options when a variant is selected
   const setOptionValue = (optionId: string, value: string) => {
@@ -122,7 +164,7 @@ export default function ProductActions({
 
     await addToCart({
       variantId: selectedVariant.id,
-      quantity: 1,
+      quantity,
       countryCode,
     })
     notifyCartUpdated()
@@ -133,6 +175,15 @@ export default function ProductActions({
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     handleAddToCart()
+  }
+
+  const handleAddToWishlist = async () => {
+    if (!selectedVariant?.id) return
+
+    setIsSavingWishlist(true)
+    const result = await addVariantToWishlist(selectedVariant.id)
+    setWishlistMessage(result.message)
+    setIsSavingWishlist(false)
   }
 
   return (
@@ -155,7 +206,22 @@ export default function ProductActions({
             name="variant_id"
             value={isValidVariant ? selectedVariant?.id ?? "" : ""}
           />
-          <input type="hidden" name="quantity" value="1" />
+          <label className="flex items-center gap-3 text-sm" htmlFor="product-quantity">
+            Cantidad
+            <input
+              id="product-quantity"
+              name="quantity"
+              type="number"
+              min={1}
+              max={999}
+              step={1}
+              value={quantity}
+              onChange={(event) =>
+                setQuantity(Math.max(1, Math.min(999, Number(event.target.value) || 1)))
+              }
+              className="w-20 rounded border border-ui-border-base px-2 py-1"
+            />
+          </label>
           <div>
             {(product.variants?.length ?? 0) > 1 && (
               <div className="flex flex-col gap-y-4">
@@ -180,6 +246,44 @@ export default function ProductActions({
           </div>
 
           <ProductPrice product={product} variant={selectedVariant} />
+
+          {quantityPricing?.calculated_price ? (
+            <p className="text-sm font-medium text-ui-fg-interactive">
+              Precio por unidad para {quantity}: {new Intl.NumberFormat("es-PE", {
+                style: "currency",
+                currency: region?.currency_code?.toUpperCase() ?? "PEN",
+              }).format(quantityPricing.calculated_price.unit_price)}
+            </p>
+          ) : null}
+
+          {quantityPricing?.quantity_prices?.length ? (
+            <div className="rounded border border-ui-border-base p-3 text-sm">
+              <p className="mb-2 font-medium">Precios por cantidad</p>
+              <ul className="space-y-1">
+                {quantityPricing.quantity_prices.map((tier) => (
+                  <li key={tier.id} className="flex justify-between gap-3">
+                    <span>
+                      {tier.min_qty}+ unidades
+                      {tier.max_qty ? ` (hasta ${tier.max_qty})` : ""}
+                    </span>
+                    <span>
+                      {tier.pricing_type === "fixed"
+                        ? new Intl.NumberFormat("es-PE", {
+                            style: "currency",
+                            currency: tier.currency_code.toUpperCase(),
+                          }).format(tier.price)
+                        : tier.pricing_type === "percentage"
+                        ? `${tier.price}% de descuento`
+                        : `${new Intl.NumberFormat("es-PE", {
+                            style: "currency",
+                            currency: tier.currency_code.toUpperCase(),
+                          }).format(tier.price)} menos por unidad`}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
 
           {selectedVariant && isValidVariant && (
             <p
@@ -211,6 +315,19 @@ export default function ProductActions({
               : "Add to cart"}
           </Button>
         </form>
+        <button
+          type="button"
+          onClick={handleAddToWishlist}
+          disabled={!selectedVariant?.id || isSavingWishlist}
+          className="w-full rounded-md border border-ui-border-base px-4 py-2 text-sm text-ui-fg-base disabled:opacity-50"
+        >
+          {isSavingWishlist ? "Guardando…" : "Guardar en mi lista de deseos"}
+        </button>
+        {wishlistMessage ? (
+          <p role="status" className="text-small-regular text-ui-fg-subtle">
+            {wishlistMessage}
+          </p>
+        ) : null}
         <MobileActions
           product={product}
           variant={selectedVariant}

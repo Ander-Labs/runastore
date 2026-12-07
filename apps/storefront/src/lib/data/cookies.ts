@@ -42,11 +42,7 @@ export const getCacheOptions = async (
 
   const cacheTag = await getCacheTag(tag)
 
-  if (!cacheTag) {
-    return {}
-  }
-
-  return { tags: [`${cacheTag}`] }
+  return { tags: [tag, ...(cacheTag ? [cacheTag] : [])] }
 }
 
 // `sameSite: "lax"` rather than `"strict"`: the customer returns from a

@@ -137,16 +137,16 @@ export async function addToCart({
     ...(await getAuthHeaders()),
   }
 
-  await sdk.store.cart
-    .createLineItem(
-      cart.id,
-      {
+  await sdk.client
+    .fetch(`/store/carts/${cart.id}/line-items-quantity-pricing`, {
+      method: "POST",
+      headers,
+      body: {
         variant_id: variantId,
         quantity,
       },
-      {},
-      headers
-    )
+      cache: "no-store",
+    })
     .then(async () => {
       const cartCacheTag = await getCacheTag("carts")
       revalidateTag(cartCacheTag, { expire: 0 })
@@ -178,8 +178,16 @@ export async function updateLineItem({
     ...(await getAuthHeaders()),
   }
 
-  await sdk.store.cart
-    .updateLineItem(cartId, lineId, { quantity }, {}, headers)
+  await sdk.client
+    .fetch(
+      `/store/carts/${cartId}/line-items-quantity-pricing/${lineId}`,
+      {
+        method: "PUT",
+        headers,
+        body: { quantity },
+        cache: "no-store",
+      }
+    )
     .then(async () => {
       const cartCacheTag = await getCacheTag("carts")
       revalidateTag(cartCacheTag, { expire: 0 })
@@ -253,6 +261,25 @@ export async function initiatePaymentSession(
       return resp
     })
     .catch(medusaError)
+}
+
+export async function createMercadoPagoPayment({
+  paymentSessionId,
+  paymentData,
+}: {
+  paymentSessionId: string
+  paymentData: Record<string, unknown>
+}) {
+  const headers = {
+    ...(await getAuthHeaders()),
+  }
+
+  return sdk.client.fetch("/store/mercadopago/payment", {
+    method: "POST",
+    headers,
+    body: { paymentSessionId, paymentData },
+    cache: "no-store",
+  })
 }
 
 export async function applyPromotions(codes: string[]) {

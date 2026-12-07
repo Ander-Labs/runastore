@@ -21,6 +21,7 @@
     "@medusajs/instantsearch-adapter": "2.23.2",
     "@medusajs/js-sdk": "2.23.2",
     "@medusajs/ui-preset": "2.23.2",
+    "@mercadopago/sdk-react": "^1.2.0",
     "@radix-ui/react-accordion": "^1.2.3",
     "@radix-ui/react-slider": "^1.4.7",
     "@stripe/react-stripe-js": "^5.3.0",

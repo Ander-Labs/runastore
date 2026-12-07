@@ -29,6 +29,10 @@ export const paymentInfoMap: Record<
     title: "Manual Payment",
     icon: <CreditCard />,
   },
+  pp_mercadopago_mercadopago: {
+    title: "Mercado Pago",
+    icon: <CreditCard />,
+  },
   // Add more payment providers here
 }
 
@@ -48,7 +52,6 @@ const medusaPaymentsInfo = {
  * `medusa-config.ts`. Its Drop-in offers cards, Apple Pay, and Google Pay.
  */
 const ADYEN_PREFIX = "pp_adyen_"
-
 const adyenInfo = {
   title: "Card, Apple Pay, or Google Pay",
   icon: <CreditCard />,
@@ -72,6 +75,10 @@ export const getPaymentInfo = (providerId?: string) => {
 
 export const isAdyen = (providerId?: string) => {
   return !!providerId?.startsWith(ADYEN_PREFIX)
+}
+
+export const isMercadoPago = (providerId?: string) => {
+  return providerId === "pp_mercadopago_mercadopago"
 }
 
 export const isMedusaPayments = (providerId?: string) => {
