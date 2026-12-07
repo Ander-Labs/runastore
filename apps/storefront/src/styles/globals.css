@@ -11,6 +11,13 @@
   --runa-page: #fcf6ee;
   --runa-surface: #fff9f0;
   --runa-border: #e8d6c8;
+  --runa-muted: #6e5149;
+  --runa-control-border: #9b7769;
+  --runa-header: #31121d;
+  --runa-footer: #271016;
+  --runa-focus: #8b3e2f;
+  --runa-display-font: "Playfair Display", Georgia, "Times New Roman", serif;
+  --runa-body-font: Inter, "Segoe UI", Arial, sans-serif;
 }
 
 @layer utilities {
@@ -122,60 +129,271 @@
   }
 }
 
-@layer base {
-  html {
-    background: var(--runa-page);
-    scroll-behavior: smooth;
-  }
-
-  body {
-    background: var(--runa-page);
-    color: var(--runa-chocolate);
-    font-family: Inter, "Segoe UI", Arial, sans-serif;
-  }
-
-  h1,
-  h2,
-  h3,
-  h4,
-  .font-serif {
-    color: var(--runa-burgundy);
-    font-family: "Playfair Display", Georgia, "Times New Roman", serif;
-  }
-
-  ::selection {
-    background: var(--runa-caramel);
-    color: var(--runa-chocolate);
-  }
+.runa-home,
+.runa-catalog,
+.runa-product-page {
+  background: var(--runa-page);
+  color: var(--runa-chocolate);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
 }
 
-@layer components {
-  .content-container {
-    @apply max-w-[1440px] w-full mx-auto px-5 small:px-6;
-  }
-
-  .contrast-btn {
-    border-color: var(--runa-burgundy);
-    color: var(--runa-burgundy);
-  }
-
-  .contrast-btn:hover {
-    background: var(--runa-burgundy);
-    color: var(--runa-surface);
-  }
+.runa-home h1,
+.runa-home h2,
+.runa-catalog h1,
+.runa-catalog h2,
+.runa-product-page h1,
+.runa-product-page h2 {
+  color: var(--runa-burgundy);
+  font-family: "Playfair Display", Georgia, "Times New Roman", serif;
 }
 
-/* Keep Medusa's utility palette while bringing shared surfaces into Runa's colors. */
-.bg-white,
-.bg-ui-bg-base {
+.runa-hero {
+  background-image: radial-gradient(ellipse at 76% 42%, #8b3e2f 0%, #4a1c2a 35%, #21100c 76%);
+}
+
+.runa-product-rail [data-testid="product-wrapper"],
+.runa-catalog [data-testid="product-wrapper"],
+.runa-product-page [data-testid="product-wrapper"] {
+  overflow: hidden;
+  border: 1px solid var(--runa-border);
+  border-radius: 0.9rem;
+  background: var(--runa-surface);
+}
+
+.runa-product-rail [data-testid="product-title"],
+.runa-catalog [data-testid="product-title"] {
+  color: var(--runa-chocolate);
+  font-weight: 600;
+}
+
+.runa-product-rail > div:first-child > *:first-child {
+  color: var(--runa-burgundy);
+  font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+  font-size: 1.75rem;
+}
+
+.runa-product-page [data-testid="product-description"] {
+  color: #73594f;
+  line-height: 1.7;
+}
+
+.runa-nav {
+  color: var(--runa-cream);
+}
+
+.runa-footer {
+  background: #31121d;
+  color: var(--runa-cream);
+}
+
+.runa-footer a:hover {
+  color: var(--runa-caramel);
+}
+
+/* Apply the Runa visual system to every storefront route, including account,
+   cart, checkout, search, policy and order screens. */
+.runa-app {
+  min-height: 60vh;
+  background: var(--runa-page);
+  color: var(--runa-chocolate);
+  font-family: var(--runa-body-font);
+  line-height: 1.55;
+}
+
+body {
+  background: var(--runa-page);
+  color: var(--runa-chocolate);
+  font-family: var(--runa-body-font);
+}
+
+.runa-app h1,
+.runa-app h2,
+.runa-app h3 {
+  color: var(--runa-burgundy);
+  font-family: var(--runa-display-font);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.14;
+  text-wrap: balance;
+}
+
+.runa-app :focus-visible {
+  outline: 2px solid var(--runa-focus);
+  outline-offset: 3px;
+}
+
+.runa-app .content-container {
+  width: min(100%, 1304px);
+  max-width: 1304px;
+  margin-inline: auto;
+  padding-inline: 32px;
+}
+
+.runa-app .text-ui-fg-base,
+.runa-app .text-black {
+  color: var(--runa-chocolate);
+}
+
+.runa-app .text-ui-fg-subtle,
+.runa-app .text-ui-fg-muted {
+  color: var(--runa-muted);
+}
+
+.runa-app .bg-white,
+.runa-app [class~="bg-ui-bg-base"] {
   background-color: var(--runa-surface);
 }
 
-.border-ui-border-base,
-.border-gray-200 {
+.runa-app .bg-ui-bg-subtle,
+.runa-app .bg-ui-bg-field {
+  background-color: var(--runa-cream);
+}
+
+.runa-app .bg-ui-bg-component {
+  background-color: #fffaf3;
+}
+
+.runa-app .bg-ui-bg-interactive {
+  background-color: var(--runa-burgundy);
+}
+
+.runa-app .text-ui-fg-interactive {
+  color: var(--runa-burgundy);
+}
+
+.runa-app .border-gray-200,
+.runa-app .border-ui-border-base {
   border-color: var(--runa-border);
 }
 
-a {
+.runa-app [role="dialog"] {
+  border-color: var(--runa-border);
+  background-color: var(--runa-surface);
+  color: var(--runa-chocolate);
+  box-shadow: 0 18px 55px rgb(45 24 19 / 18%);
+}
+
+.runa-app [data-testid="checkout-container"] {
+  background: var(--runa-page);
+}
+
+.runa-app [data-testid="policy-page"] {
+  min-height: 55vh;
+  padding-block: 48px 76px;
+}
+
+.runa-app [data-testid="policy-page"] h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.runa-app [data-testid="policy-page"] p,
+.runa-app [data-testid="policy-page"] li,
+.runa-app [data-testid="policy-page"] dd {
+  color: var(--runa-muted);
+  line-height: 1.7;
+}
+
+.runa-app [data-testid="policy-page"] a {
+  color: var(--runa-burgundy);
+  text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+
+.runa-app button,
+.runa-app [role="button"],
+.runa-app select,
+.runa-app summary {
+  transition-duration: 160ms;
+}
+
+.runa-app button:not([aria-label="Close"]),
+.runa-app [role="button"] {
+  border-radius: 8px;
+}
+
+.runa-app input:not([type="checkbox"], [type="radio"], [type="number"]),
+.runa-app select,
+.runa-app textarea {
+  border-color: var(--runa-control-border);
+  border-radius: 8px;
+  background-color: #fffaf3;
+  color: var(--runa-chocolate);
+  accent-color: var(--runa-burgundy);
+}
+
+.runa-app input::placeholder,
+.runa-app textarea::placeholder {
+  color: var(--runa-muted);
+  opacity: 1;
+}
+
+.runa-app [data-testid="product-wrapper"] {
+  overflow: hidden;
+  border: 1px solid var(--runa-border);
+  border-radius: 14px;
+  background: var(--runa-surface);
+}
+
+.runa-app [data-testid="product-title"] {
+  color: var(--runa-chocolate);
+  font-weight: 600;
+}
+
+.runa-home-categories h2 {
+  font-size: clamp(1.6rem, 3vw, 2.15rem);
+}
+
+.runa-category-card img {
+  transition: transform 180ms ease;
+}
+
+.runa-category-card:hover img {
+  transform: scale(1.025);
+}
+
+.runa-editorial {
+  isolation: isolate;
+}
+
+.runa-editorial-image {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-position: 68% center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.runa-special-image {
+  background-image: linear-gradient(90deg, #301019f5 12%, #3010199c 44%, transparent 78%), url("/food/especial.webp");
+}
+
+.runa-story-image {
+  background-image: linear-gradient(90deg, #f7e5d6 3%, #f7e5d6e8 35%, #f7e5d600 75%), url("/food/historia.webp");
+}
+
+.runa-hero-image {
+  object-position: center 35%;
+}
+
+.runa-powered-by {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 767px) {
+  .runa-app .content-container {
+    padding-inline: 16px;
+  }
+
+  .runa-editorial-image {
+    background-position: 62% center;
+  }
+
+  .runa-special-image {
+    background-image: linear-gradient(90deg, #301019ed 0%, #301019bd 62%, #30101955 100%), url("/food/especial.webp");
+  }
+
+  .runa-story-image {
+    background-image: linear-gradient(90deg, #f7e5d6f2 0%, #f7e5d6c7 70%, #f7e5d655 100%), url("/food/historia.webp");
+  }
 }

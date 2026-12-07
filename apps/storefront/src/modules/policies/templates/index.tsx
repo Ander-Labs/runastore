@@ -44,7 +44,6 @@ export const ShippingSummary = ({
 
 export const PlaceholderNotice = () => (
   <p className="text-ui-fg-subtle" data-testid="policy-placeholder">
-    This is placeholder content from the Medusa starter. Replace it with your
-    store&apos;s own text before launch.
+    Esta información todavía no está disponible. Comunícate con Runa Sweet Lab para recibir ayuda.
   </p>
 )

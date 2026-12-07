@@ -19,7 +19,7 @@ export default async function Nav() {
 
   return (
     <div className="sticky top-0 inset-x-0 z-50 group">
-      <header className="relative mx-auto h-[76px] border-b border-[#6b3b43] bg-[#31121d] text-[#fff9f0] duration-200">
+      <header className="runa-nav relative mx-auto h-[76px] border-b border-[#6b3b43] bg-[#31121d] text-[#fff9f0] duration-200">
         <nav className="content-container flex h-full w-full items-center justify-between text-sm text-[#f5e6d8]">
           <div className="flex h-full flex-1 basis-0 items-center">
             <div className="h-full">
@@ -39,10 +39,6 @@ export default async function Nav() {
           </div>
 
           <div className="flex h-full flex-1 basis-0 items-center justify-end gap-x-4 small:gap-x-6">
-            <div className="hidden items-center gap-x-5 small:flex">
-              <LocalizedClientLink className="transition hover:text-[#f0c48f]" href="/store">Catálogo</LocalizedClientLink>
-              <LocalizedClientLink className="transition hover:text-[#f0c48f]" href="/content">Nuestra historia</LocalizedClientLink>
-            </div>
             <Search />
             <div className="hidden small:flex items-center gap-x-6 h-full">
               <LocalizedClientLink

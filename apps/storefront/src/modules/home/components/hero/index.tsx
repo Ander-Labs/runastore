@@ -1,17 +1,17 @@
-import Image from "next/image"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import Image from "next/image"
 
 const Hero = () => (
-  <section className="relative isolate min-h-[560px] overflow-hidden bg-[#21100c] text-[#fff9f0] small:min-h-[650px]">
+  <section className="runa-hero relative isolate min-h-[560px] overflow-hidden text-[#fff9f0] small:min-h-[650px]">
     <Image
       src="/food/hero.webp"
-      alt="Torta artesanal de chocolate con frutos rojos"
+      alt="Torta artesanal de chocolate con flores y cacao"
       fill
       priority
       sizes="100vw"
-      className="-z-20 object-cover object-center"
+      className="runa-hero-image -z-20 object-cover"
     />
-    <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#21100c] via-[#21100c]/85 to-[#21100c]/15" />
+    <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#21100c]/95 via-[#31121d]/55 to-transparent" />
     <div className="content-container flex min-h-[560px] items-center py-16 small:min-h-[650px]">
       <div className="max-w-2xl text-[#fff9f0]">
         <p className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-[#f0c48f]">
