@@ -2,12 +2,8 @@ import {
   configureStoreSearch,
   defineMiddlewares,
   errorHandler,
-  MedusaNextFunction,
-  MedusaRequest,
-  MedusaResponse,
   validateAndTransformBody,
 } from '@medusajs/framework/http'
-import { MedusaError } from '@medusajs/framework/utils'
 import {
   StoreAddCartLineItem,
   StoreUpdateCartLineItem,
@@ -19,17 +15,12 @@ const originalErrorHandler = errorHandler()
 // The product index declares filterable `status` and `sales_channel_ids`, so
 // the route narrows it to published products in the key's sales channels.
 export default defineMiddlewares({
-  errorHandler: (
-    error: MedusaError | any,
-    req: MedusaRequest,
-    res: MedusaResponse,
-    next: MedusaNextFunction
-  ) => {
+  errorHandler: (error, req, res, next) => {
     if (process.env.SENTRY_DSN) {
       Sentry.captureException(error)
     }
 
-    return originalErrorHandler(error, req, res, next)
+    originalErrorHandler(error, req, res, next)
   },
   routes: [
     {
