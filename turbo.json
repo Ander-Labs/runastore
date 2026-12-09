@@ -3,6 +3,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
+      "env": ["MEDUSA_CLOUD_S3_HOSTNAME", "MEDUSA_CLOUD_S3_PATHNAME", "NODE_ENV"],
       "outputs": ["dist/**", ".next/**"]
     },
     "dev": {
